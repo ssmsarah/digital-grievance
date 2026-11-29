@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* ===== Admin prototype design tokens (see /proto/design-system) ===== */
+@theme {
+  --font-proto: "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Brand + surfaces */
+  --color-navy-700: #1f3b8a;   /* primary */
+  --color-navy-800: #182f6e;   /* primary hover */
+  --color-navy-900: #14285f;   /* header / nav */
+  --color-tint: #f3f7fc;       /* section background */
+  --color-line: #d5deec;       /* borders */
+  --color-ink: #0f1b3d;        /* body text */
+  --color-muted: #566280;      /* secondary text (5.9:1 on white) */
+
+  /* Status: text colour on its own tint. Always paired with an icon + label. */
+  --color-danger-fg: #b42318;  --color-danger-bg: #fee4e2;   /* urgent / overdue */
+  --color-warn-fg: #93370d;    --color-warn-bg: #fef0c7;     /* high / pending */
+  --color-ok-fg: #05603a;      --color-ok-bg: #d1fadf;       /* resolved */
+  --color-info-fg: #194185;    --color-info-bg: #d1e0ff;     /* in progress */
+  --color-neutral-fg: #3f4a63; --color-neutral-bg: #e7eaf0;  /* closed / low */
+
+  /* Chart series (validated with the dataviz script: blue + orange pass all gates) */
+  --color-series-1: #2a78d6;
+  --color-series-2: #eb6834;
+}
+
+.proto-root :focus-visible { outline: 2px solid #1f3b8a; outline-offset: 2px; border-radius: 6px; }
+.proto-root .on-dark :focus-visible, .proto-root .on-dark:focus-visible { outline-color: #ffffff; }
+.proto-root { font-family: var(--font-proto); }
+@media (prefers-reduced-motion: reduce) { .proto-root * { transition: none !important; animation: none !important; } }
+@keyframes proto-pulse { 50% { opacity: .45; } }
+.proto-skeleton { animation: proto-pulse 1.4s ease-in-out infinite; }
