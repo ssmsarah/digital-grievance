@@ -320,6 +320,7 @@ export function GrievanceDetail({ admin = false }) {
           {g.locationUrl && <p className="mt-3 text-sm">Location: <a className="text-[#1e3a8a] hover:underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${encodeURIComponent(g.locationUrl)}`}>{g.locationUrl}</a></p>}
           {g.attachment && <img src={g.attachment} alt="Attachment" className="mt-4 max-h-96 rounded border" />}
           {g.resolutionNote && <div className="mt-4 rounded-md bg-slate-50 p-3 text-sm"><b>Admin note:</b> {g.resolutionNote}</div>}
+          {!isStaff && <div className="mt-4"><ErrorMsg error={err} /></div>}
           {!isStaff && g.status === 'Pending' && <button className={`${btn.danger} mt-4`} onClick={withdraw}>Withdraw</button>}
         </Card>
         <div className="space-y-6">

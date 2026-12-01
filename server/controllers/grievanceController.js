@@ -1,7 +1,8 @@
-const fs = require('fs');
-const path = require('path');
 const Grievance = require('../models/Grievance');
 const History = require('../models/GrievanceStatusHistory');
+const GrievanceSupport = require('../models/GrievanceSupport');
+const Notification = require('../models/Notification');
+const { removeUpload, uploadPath } = require('../utils/files');
 const { ApiError, asyncHandler, getPagination, paginated, escapeRegex } = require('../utils/helpers');
 const { notifyGrievance, notifySupporters } = require('../utils/notify');
 const { PRIVATE_CATEGORIES, PUBLIC_STATUSES } = require('../constants');
@@ -18,11 +19,6 @@ const buildFilter = (query, base = {}) => {
   return f;
 };
 
-const removeFile = (rel) => {
-  if (!rel) return;
-  fs.unlink(path.join(__dirname, '..', rel), () => {});
-};
-
 /** POST /api/grievances  (multipart: category, subject, description, priority?, locationUrl?, attachment?) */
 exports.create = asyncHandler(async (req, res) => {
   const { category, subject, description, priority, locationUrl } = req.body;
@@ -35,7 +31,7 @@ exports.create = asyncHandler(async (req, res) => {
     description,
     priority: priority || undefined,
     locationUrl: locationUrl || undefined,
-    attachment: req.file ? `/uploads/${req.file.filename}` : undefined,
+    attachment: uploadPath(req.file),
   });
   await History.create({ grievance: grievance._id, status: 'Pending', remarks: 'Grievance submitted', updatedBy: req.user._id });
   await notifyGrievance(req.user._id, grievance, 'Grievance submitted', `"${grievance.subject}" was received.`);
@@ -97,8 +93,9 @@ exports.updateStatus = asyncHandler(async (req, res) => {
   grievance.status = status;
   if (priority) grievance.priority = priority;
   if (remarks) grievance.resolutionNote = remarks;
-  if (status === 'Resolved') { grievance.resolvedAt = new Date(); grievance.rejectedAt = undefined; }
-  if (status === 'Rejected') { grievance.rejectedAt = new Date(); grievance.resolvedAt = undefined; }
+  // Keep the original date when only a remark is added to a finished grievance.
+  if (status === 'Resolved') { grievance.resolvedAt = grievance.resolvedAt || new Date(); grievance.rejectedAt = undefined; }
+  if (status === 'Rejected') { grievance.rejectedAt = grievance.rejectedAt || new Date(); grievance.resolvedAt = undefined; }
   if (status === 'Pending' || status === 'In Review') { grievance.resolvedAt = undefined; grievance.rejectedAt = undefined; }
   await grievance.save();
 
@@ -128,7 +125,7 @@ exports.decidePublic = asyncHandler(async (req, res) => {
 
 /** PATCH /api/grievances/:id  (multipart, all fields optional) -> owner edits only while still Pending */
 exports.update = asyncHandler(async (req, res) => {
-  const dropUpload = () => req.file && removeFile(`/uploads/${req.file.filename}`);
+  const dropUpload = () => removeUpload(uploadPath(req.file));
   const grievance = await Grievance.findOne({ _id: req.params.id, user: req.user._id });
   if (!grievance) { dropUpload(); throw new ApiError(404, 'Grievance not found'); }
   if (grievance.status !== 'Pending') { dropUpload(); throw new ApiError(409, 'Only pending grievances can be edited'); }
@@ -140,10 +137,10 @@ exports.update = asyncHandler(async (req, res) => {
   // Community board: any edit to the public content sends it back for approval; private categories never go public.
   const wantsPublic = req.body.makePublic === undefined ? ['Requested', 'Approved'].includes(grievance.publicStatus) : req.body.makePublic === 'true';
   if (!wantsPublic || PRIVATE_CATEGORIES.includes(grievance.category)) grievance.publicStatus = 'None';
-  else if (grievance.publicStatus === 'None' || before !== fingerprint()) grievance.publicStatus = 'Requested';
+  else if (['None', 'Declined'].includes(grievance.publicStatus) || before !== fingerprint()) grievance.publicStatus = 'Requested';
   if (req.file || req.body.removeAttachment === 'true') {
-    removeFile(grievance.attachment);
-    grievance.attachment = req.file ? `/uploads/${req.file.filename}` : undefined;
+    removeUpload(grievance.attachment);
+    grievance.attachment = uploadPath(req.file);
   }
   await grievance.save();
   await History.create({ grievance: grievance._id, status: 'Pending', remarks: 'Grievance edited by the citizen', updatedBy: req.user._id });
@@ -155,9 +152,12 @@ exports.remove = asyncHandler(async (req, res) => {
   const grievance = await Grievance.findOne({ _id: req.params.id, user: req.user._id });
   if (!grievance) throw new ApiError(404, 'Grievance not found');
   if (grievance.status !== 'Pending') throw new ApiError(409, 'Only pending grievances can be withdrawn');
-  await Promise.all([grievance.deleteOne(), History.deleteMany({ grievance: grievance._id })]);
-  removeFile(grievance.attachment);
+  await Promise.all([
+    grievance.deleteOne(),
+    History.deleteMany({ grievance: grievance._id }),
+    GrievanceSupport.deleteMany({ grievance: grievance._id }),
+    Notification.deleteMany({ relatedGrievance: grievance._id }),
+  ]);
+  removeUpload(grievance.attachment);
   res.json({ success: true, message: 'Grievance withdrawn' });
 });
-
-exports._removeFile = removeFile;

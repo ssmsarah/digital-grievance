@@ -43,8 +43,10 @@ export default function LocationPicker({ value, onChange }) {
     try {
       const r = await fetch(`${NOMINATIM}/reverse?format=json&lat=${lat}&lon=${lng}`);
       const j = await r.json();
-      if (id === seq.current) emit.current({ lat, lng, address: j.display_name || '' });
-    } catch { /* address is optional */ }
+      if (id === seq.current) emit.current({ lat, lng, address: j.display_name || 'Address unavailable' });
+    } catch { // the address is optional; the coordinates are what gets saved
+      if (id === seq.current) emit.current({ lat, lng, address: 'Address unavailable' });
+    }
   };
 
   useEffect(() => {

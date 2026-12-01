@@ -1,15 +1,18 @@
 const JobListing = require('../models/JobListing');
 const Notification = require('../models/Notification');
 const { SavedJobListing } = require('../models/SavedItems');
-const { ApiError, asyncHandler, getPagination, paginated, escapeRegex } = require('../utils/helpers');
+const { ApiError, asyncHandler, getPagination, paginated, escapeRegex, startOfToday } = require('../utils/helpers');
 const { removeUpload, uploadPath } = require('../utils/files');
 const { notifyAllCitizens } = require('../utils/notify');
 
 const FIELDS = ['jobTitle', 'department', 'departmentLocation', 'issueDate', 'deadline', 'jobDescription',
   'ageRequirement', 'jobRequirements', 'contactInformation', 'contactEmail'];
-const pick = (src) => Object.fromEntries(FIELDS.filter((k) => src[k] !== undefined && src[k] !== '').map((k) => [k, src[k]]));
-
-const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+// These may be emptied again; a blank value for any other field is ignored.
+const CLEARABLE = ['departmentLocation', 'ageRequirement', 'jobRequirements', 'contactInformation', 'contactEmail'];
+const pick = (src) => Object.fromEntries(
+  FIELDS.filter((k) => src[k] !== undefined && (src[k] !== '' || CLEARABLE.includes(k)))
+    .map((k) => [k, src[k] === '' ? undefined : src[k]])
+);
 
 /** GET /api/jobs?status=Active|Expired|Closed&q=&department=  (citizens only ever see Active) */
 exports.list = asyncHandler(async (req, res) => {

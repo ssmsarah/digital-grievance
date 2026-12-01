@@ -13,6 +13,10 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
   const { t } = useI18n();
   const ref = useRef(null);
   const titleId = useId();
+  // Callers pass a new onClose on every render; keeping it in a ref stops the effect
+  // below from re-running (and pulling focus out of the field being typed in).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -20,7 +24,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
     const node = ref.current;
     (node.querySelector('[data-autofocus]') || node.querySelector(FOCUSABLE))?.focus();
     const onKey = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+      if (e.key === 'Escape') { e.stopPropagation(); closeRef.current(); }
       if (e.key !== 'Tab') return;
       const items = [...node.querySelectorAll(FOCUSABLE)];
       if (!items.length) return;
@@ -31,7 +35,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }) {
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; opener?.focus?.(); };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   const width = { sm: 'max-w-sm', md: 'max-w-lg', lg: 'max-w-2xl' }[size];

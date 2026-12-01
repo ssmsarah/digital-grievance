@@ -4,10 +4,10 @@ import { api, qs } from '../../api.js';
 import { Card, ErrorMsg, Field, PageTitle, Pager, Pill, Spinner, btn, inputCls, useFetch } from '../../components/ui.jsx';
 import { NOTICE_CATEGORIES, STATUS_COLORS, fmtDate, label, toInputDate } from '../../constants.js';
 
-/** Build a FormData from a values object + optional files, skipping blanks. */
-const toFormData = (v, files = {}) => {
+/** Build a FormData from a values object + optional files. Blanks are skipped unless keepBlank (so a field can be emptied). */
+const toFormData = (v, files = {}, { keepBlank = false } = {}) => {
   const fd = new FormData();
-  Object.entries(v).forEach(([k, val]) => { if (val !== '' && val != null) fd.append(k, val); });
+  Object.entries(v).forEach(([k, val]) => { if (val != null && (keepBlank || val !== '')) fd.append(k, val); });
   Object.entries(files).forEach(([k, f]) => f && fd.append(k, f));
   return fd;
 };
@@ -97,7 +97,7 @@ function JobForm({ item, onDone, onCancel }) {
     <Card className="mb-6">
       <h2 className="mb-3 font-semibold text-[#1e3a8a]">{item ? 'Edit job listing' : 'New job listing'}</h2>
       <ErrorMsg error={err && !err.errors ? err : null} />
-      <form onSubmit={(e) => { e.preventDefault(); save(toFormData(v, { attachment1: f1, attachment2: f2 })); }}>
+      <form onSubmit={(e) => { e.preventDefault(); save(toFormData(v, { attachment1: f1, attachment2: f2 }, { keepBlank: true })); }}>
         <div className="grid gap-x-4 sm:grid-cols-2">
           {text('jobTitle', 'Job title', { required: true })}{text('department', 'Department', { required: true })}
           {text('departmentLocation', 'Location')}{text('deadline', 'Deadline', { type: 'date', required: true })}

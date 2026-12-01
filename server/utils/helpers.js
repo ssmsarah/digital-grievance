@@ -27,4 +27,13 @@ const paginated = (data, total, { page, limit }) => ({
 /** Escape user text before putting it in a RegExp. */
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-module.exports = { ApiError, asyncHandler, getPagination, paginated, escapeRegex };
+/**
+ * Today's local calendar date as midnight UTC, which is how date-only values ("2026-01-31") are stored.
+ * A deadline earlier than this has passed; the deadline day itself is still open.
+ */
+const startOfToday = () => {
+  const d = new Date();
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+};
+
+module.exports = { ApiError, asyncHandler, getPagination, paginated, escapeRegex, startOfToday };

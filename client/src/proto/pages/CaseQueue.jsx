@@ -50,7 +50,12 @@ export default function CaseQueue() {
     setParams(next, { replace: true });
   };
   const filtersActive = Boolean(f.q || f.priority || f.dept || f.date || f.district || f.ward);
-  const clearFilters = () => { const next = new URLSearchParams(); if (f.tab !== 'all') next.set('tab', f.tab); if (params.get('state')) next.set('state', params.get('state')); setParams(next, { replace: true }); };
+  const clearFilters = ({ keepTab = true } = {}) => {
+    const next = new URLSearchParams();
+    if (keepTab && f.tab !== 'all') next.set('tab', f.tab);
+    if (params.get('state')) next.set('state', params.get('state'));
+    setParams(next, { replace: true });
+  };
 
   const [sort, setSort] = useState({ key: 'created', dir: 'desc' });
   const [page, setPage] = useState(1);
@@ -63,6 +68,8 @@ export default function CaseQueue() {
   const onSort = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'created' ? 'desc' : 'asc' }));
   const filterKey = JSON.stringify(f);
   useEffect(() => setPage(1), [filterKey, sort]);
+  // Rows hidden by a new filter must not stay selected for a bulk action.
+  useEffect(() => setSelected(new Set()), [filterKey]);
 
   const all = q.data;
   const counts = useMemo(() => Object.fromEntries(TABS.map((k) => [k, all.filter(TAB_FILTER[k]).length])), [all]);
@@ -79,7 +86,9 @@ export default function CaseQueue() {
     return [...list].sort((a, b) => (val(a) > val(b) ? dir : val(a) < val(b) ? -dir : 0));
   }, [all, f.tab, f.q, f.priority, f.dept, f.date, f.district, f.ward, sort]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // A bulk change can shrink the list, so never point past the last page.
+  const current = Math.min(page, Math.max(1, Math.ceil(rows.length / PAGE_SIZE)));
+  const pageRows = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   const exportCsv = () => {
     const head = ['ID', 'Subject', 'Category', 'Department', 'Priority', 'Status', 'Filed', 'Due', 'District', 'Ward', 'Citizen', 'Phone'];
@@ -129,13 +138,13 @@ export default function CaseQueue() {
   else if (q.status === 'forbidden') content = <NoPermission />;
   else if (rows.length === 0) {
     content = filtersActive || f.tab !== 'all'
-      ? <EmptyState icon="search" title={t('queue.empty.filtered.title')} body={t('queue.empty.filtered.body')} action={<Button variant="secondary" onClick={() => { clearFilters(); setFilter('tab', ''); }}>{t('queue.clear')}</Button>} />
+      ? <EmptyState icon="search" title={t('queue.empty.filtered.title')} body={t('queue.empty.filtered.body')} action={<Button variant="secondary" onClick={() => clearFilters({ keepTab: false })}>{t('queue.clear')}</Button>} />
       : <EmptyState icon="inbox" title={t('queue.empty.title')} body={t('queue.empty.body')} />;
   } else {
     content = (
       <>
         <Table caption={t('nav.cases')} columns={columns} rows={pageRows} rowKey={(c) => c.id} sort={sort} onSort={onSort} selectable selected={selected} onSelect={setSelected} renderCard={card} />
-        <Pagination page={page} pageSize={PAGE_SIZE} total={rows.length} onPage={setPage} />
+        <Pagination page={current} pageSize={PAGE_SIZE} total={rows.length} onPage={setPage} />
       </>
     );
   }
@@ -171,7 +180,7 @@ export default function CaseQueue() {
             <Field label={t('filter.ward')}><Select value={f.ward} onChange={(e) => setFilter('ward', e.target.value)}><option value="">{t('filter.all')}</option>{Array.from({ length: 32 }, (_, i) => <option key={i + 1} value={i + 1}>{fmtNum(i + 1)}</option>)}</Select></Field>
           </div>
           </div>
-          {filtersActive && <div className="sm:col-span-2 lg:col-span-6"><Button variant="ghost" size="sm" icon="x" onClick={clearFilters}>{t('queue.clear')}</Button></div>}
+          {filtersActive && <div className="sm:col-span-2 lg:col-span-6"><Button variant="ghost" size="sm" icon="x" onClick={() => clearFilters()}>{t('queue.clear')}</Button></div>}
         </form>}
 
         {selected.size > 0 && (

@@ -23,7 +23,10 @@ const errorHandler = (err, _req, res, _next) => {
     status = 400;
   }
 
-  if (status === 500) console.error(err);
+  if (status === 500) {
+    console.error(err);
+    message = 'Server error'; // internal details stay in the server log
+  }
   res.status(status).json({ success: false, message, ...(errors && { errors }) });
 };
 

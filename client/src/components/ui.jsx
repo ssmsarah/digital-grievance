@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, Outlet } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 
 export const Pill = ({ children, className = 'bg-blue-50 text-[#1e3a8a]' }) => (
@@ -37,6 +37,9 @@ export function Field({ label, error, children, hint }) {
 }
 
 export function Pager({ pagination, onPage }) {
+  // If the last item on the last page was removed, step back to a page that exists.
+  const past = Boolean(pagination) && pagination.page > pagination.pages;
+  useEffect(() => { if (past) onPage(pagination.pages); }, [past]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!pagination || pagination.pages <= 1) return null;
   const { page, pages } = pagination;
   return (
@@ -51,8 +54,9 @@ export function Pager({ pagination, onPage }) {
 /** Route guard. staff=true requires a Staff account. */
 export function Protected({ staff = false }) {
   const { user, loading } = useAuth();
+  const { pathname, search } = useLocation();
   if (loading) return <Spinner />;
-  if (!user) return <Navigate to={staff ? '/admin/login' : '/login'} replace />;
+  if (!user) return <Navigate to={staff ? '/admin/login' : '/login'} replace state={{ from: pathname + search }} />;
   if (staff && user.userType !== 'Staff') return <Navigate to="/" replace />;
   return <Outlet />;
 }

@@ -31,7 +31,8 @@ exports.getOne = asyncHandler(async (req, res) => {
   if (!notice) throw new ApiError(404, 'Notice not found');
   const [isSaved] = await Promise.all([
     SavedNotice.exists({ user: req.user._id, notice: notice._id }),
-    NoticeView.create({ user: req.user._id, notice: notice._id }),
+    // Admins opening a notice would distort the "most viewed" figures.
+    req.user.userType !== 'Staff' && NoticeView.create({ user: req.user._id, notice: notice._id }),
   ]);
   res.json({ success: true, data: notice, isSaved: !!isSaved });
 });

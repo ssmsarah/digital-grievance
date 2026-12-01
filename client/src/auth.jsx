@@ -12,6 +12,12 @@ export function AuthProvider({ children }) {
     api.get('/auth/me').then((r) => setUser(r.user)).catch(() => setUser(null)).finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const expired = () => setUser(null);
+    window.addEventListener('auth:expired', expired);
+    return () => window.removeEventListener('auth:expired', expired);
+  }, []);
+
   const login = useCallback(async (path, body) => {
     const r = await api.post(path, body);
     setUser(r.user);

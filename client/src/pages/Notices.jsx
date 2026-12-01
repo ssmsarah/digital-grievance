@@ -40,7 +40,7 @@ export function Notices() {
           ))}
         </div>
       )}
-      {data?.data.length === 0 && <p className="text-slate-500">No notices found.</p>}
+      {!loading && data?.data.length === 0 && <p className="text-slate-500">No notices found.</p>}
       <Pager pagination={data?.pagination} onPage={(page) => setF({ ...f, page })} />
     </>
   );
@@ -48,12 +48,19 @@ export function Notices() {
 
 export function SaveButton({ kind, id, saved, onChange }) {
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const toggle = async () => {
-    setBusy(true);
+    setBusy(true); setErr('');
     try { await (saved ? api.del(`/saved/${kind}/${id}`) : api.post(`/saved/${kind}/${id}`)); onChange(!saved); }
+    catch (x) { setErr(x.message); }
     finally { setBusy(false); }
   };
-  return <button className={btn.secondary} onClick={toggle} disabled={busy}>{saved ? '★ Saved' : '☆ Save'}</button>;
+  return (
+    <div className="shrink-0 text-right">
+      <button className={btn.secondary} onClick={toggle} disabled={busy}>{saved ? '★ Saved' : '☆ Save'}</button>
+      {err && <p role="alert" className="mt-1 text-xs text-red-600">{err}</p>}
+    </div>
+  );
 }
 
 export function NoticeDetail() {

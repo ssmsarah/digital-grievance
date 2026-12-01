@@ -66,6 +66,8 @@ exports.changePassword = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id).select('+passwordHash');
   if (!(await user.checkPassword(currentPassword))) throw new ApiError(400, 'Current password is incorrect');
   await user.setPassword(newPassword);
+  user.passwordChangedAt = new Date(); // signs out every other session
   await user.save();
-  res.json({ success: true, message: 'Password changed' });
+  const token = sendToken(res, user); // keep this device signed in
+  res.json({ success: true, message: 'Password changed', token });
 });

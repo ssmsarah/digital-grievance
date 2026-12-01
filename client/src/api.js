@@ -10,6 +10,10 @@ async function request(method, url, body) {
   let data = {};
   try { data = await res.json(); } catch { /* empty body */ }
   if (!res.ok) {
+    // Session ended (expired, or password changed elsewhere): tell AuthProvider.
+    if (res.status === 401 && !url.startsWith('/auth/login') && !url.startsWith('/auth/admin-login')) {
+      window.dispatchEvent(new Event('auth:expired'));
+    }
     const err = new Error(data.message || `Request failed (${res.status})`);
     err.status = res.status;
     err.errors = data.errors;

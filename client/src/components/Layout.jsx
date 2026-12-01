@@ -29,6 +29,7 @@ const DocIcon = (p) => <Icon {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 
 const BriefIcon = (p) => <Icon {...p}><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M9 8V5h6v3M3 13h18" /></Icon>;
 const InfoIcon = (p) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></Icon>;
 const PeopleIcon = (p) => <Icon {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.8.7 3 2.3 3 5.2" /></Icon>;
+const StarIcon = (p) => <Icon {...p}><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z" /></Icon>;
 const CloseIcon = (p) => <Icon {...p}><path d="M6 6l12 12M18 6 6 18" /></Icon>;
 
 /** Right-hand slide-in menu with a dimmed backdrop. */
@@ -54,12 +55,13 @@ function Drawer({ open, onClose }) {
     ['/grievances', 'Grievances', DocIcon],
     ['/jobs', 'Job Listings', BriefIcon],
     ['/community', 'Community', PeopleIcon],
+    ...(user ? [['/saved', 'Saved', StarIcon]] : []),
     ['/about', 'About Us', InfoIcon],
   ];
   return (
     <>
       <div onClick={onClose} className={`fixed inset-0 z-40 bg-black/50 transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
-      <aside aria-hidden={!open} className={`fixed right-0 top-0 z-50 flex h-full w-72 flex-col px-6 pb-6 pt-5 text-white transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`} style={{ backgroundColor: '#1f3d8f' }}>
+      <aside aria-hidden={!open} inert={!open} className={`fixed right-0 top-0 z-50 flex h-full w-72 flex-col px-6 pb-6 pt-5 text-white transition-transform duration-300 ${open ? 'translate-x-0' : 'translate-x-full'}`} style={{ backgroundColor: '#1f3d8f' }}>
         <button onClick={onClose} aria-label="Close menu" className="ml-auto"><CloseIcon size={22} /></button>
         {user && (
           <div className="mt-6 flex items-center gap-3 rounded-lg bg-white/10 p-3">
@@ -116,8 +118,9 @@ function Header() {
     const load = () => api.get('/notifications/unread-count').then((r) => setUnread(r.count)).catch(() => {});
     load();
     const t = setInterval(load, 60000);
-    return () => clearInterval(t);
-  }, [user]);
+    window.addEventListener('notifications:changed', load);
+    return () => { clearInterval(t); window.removeEventListener('notifications:changed', load); };
+  }, [user, pathname]);
 
   return (
     <header>

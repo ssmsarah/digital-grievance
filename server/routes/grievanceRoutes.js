@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { body } = require('express-validator');
 const ctrl = require('../controllers/grievanceController');
 const validate = require('../middleware/validate');
+const validateCleanup = require('../middleware/validateCleanup');
 const { protect, staffRequired } = require('../middleware/auth');
 const { imageUpload } = require('../middleware/upload');
 const { GRIEVANCE_CATEGORIES, PRIORITIES, STATUSES } = require('../constants');
@@ -28,13 +29,6 @@ const statusRules = [
   body('priority').optional({ values: 'falsy' }).isIn(PRIORITIES).withMessage('Invalid priority'),
 ];
 
-/** Delete the uploaded file if validation rejects the request. */
-const cleanupOnInvalid = (req, res, next) =>
-  validate(req, res, (err) => {
-    if (err && req.file) ctrl._removeFile(`/uploads/${req.file.filename}`);
-    next(err);
-  });
-
 router.use(protect);
 
 // Staff
@@ -44,10 +38,10 @@ router.patch('/:id/public', staffRequired, body('decision').isIn(['Approved', 'D
 router.patch('/:id/status', staffRequired, statusRules, validate, ctrl.updateStatus);
 
 // Citizen
-router.post('/', imageUpload.single('attachment'), createRules, cleanupOnInvalid, ctrl.create);
+router.post('/', imageUpload.single('attachment'), createRules, validateCleanup, ctrl.create);
 router.get('/', ctrl.listMine);
 router.get('/:id', ctrl.getOne);
-router.patch('/:id', imageUpload.single('attachment'), updateRules, cleanupOnInvalid, ctrl.update);
+router.patch('/:id', imageUpload.single('attachment'), updateRules, validateCleanup, ctrl.update);
 router.delete('/:id', ctrl.remove);
 
 module.exports = router;

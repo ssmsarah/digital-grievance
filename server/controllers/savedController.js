@@ -11,7 +11,9 @@ const make = (SavedModel, ItemModel, field, label) => ({
       SavedModel.find({ user: req.user._id }).sort('-createdAt').skip(p.skip).limit(p.limit).populate(field),
       SavedModel.countDocuments({ user: req.user._id }),
     ]);
-    res.json(paginated(rows.filter((r) => r[field]).map((r) => ({ savedAt: r.createdAt, [field]: r[field] })), total, p));
+    // Hide deleted items, and closed job listings that citizens are not allowed to open.
+    const visible = rows.filter((r) => r[field] && (req.user.userType === 'Staff' || r[field].isActive !== false));
+    res.json(paginated(visible.map((r) => ({ savedAt: r.createdAt, [field]: r[field] })), total, p));
   }),
   save: asyncHandler(async (req, res) => {
     if (!(await ItemModel.exists({ _id: req.params.id }))) throw new ApiError(404, `${label} not found`);

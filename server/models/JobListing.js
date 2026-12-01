@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { startOfToday } = require('../utils/helpers');
 
 const jobSchema = new mongoose.Schema(
   {
@@ -23,9 +24,7 @@ const jobSchema = new mongoose.Schema(
 /** Computed: Closed (admin switched off) > Expired (past deadline) > Active */
 jobSchema.virtual('status').get(function () {
   if (!this.isActive) return 'Closed';
-  const endOfDeadline = new Date(this.deadline);
-  endOfDeadline.setHours(23, 59, 59, 999); // deadline day itself is still open
-  return endOfDeadline < new Date() ? 'Expired' : 'Active';
+  return this.deadline < startOfToday() ? 'Expired' : 'Active';
 });
 
 jobSchema.index({ jobTitle: 'text', department: 'text' });

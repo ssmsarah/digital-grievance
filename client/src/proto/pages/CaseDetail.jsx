@@ -31,7 +31,13 @@ function DetailSkeleton() {
   );
 }
 
-export default function CaseDetail() {
+/** Keyed by case id, so a half-written reply or note never carries over to another case. */
+export default function CaseDetailRoute() {
+  const { id } = useParams();
+  return <CaseDetail key={id} />;
+}
+
+function CaseDetail() {
   const { id } = useParams();
   const { t, pick, fmtNum, fmtDate, fmtTime, lang } = useI18n();
   const toast = useToast();

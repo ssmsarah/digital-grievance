@@ -3,11 +3,18 @@ const User = require('../models/User');
 const { ApiError, asyncHandler } = require('../utils/helpers');
 const { COOKIE_NAME } = require('../utils/token');
 
-/** Requires a valid JWT (cookie or "Authorization: Bearer"). Sets req.user. */
-const protect = asyncHandler(async (req, _res, next) => {
-  let token = req.cookies?.[COOKIE_NAME];
+/** JWT from the cookie or "Authorization: Bearer". */
+const readToken = (req) => {
   const header = req.headers.authorization;
-  if (!token && header?.startsWith('Bearer ')) token = header.slice(7);
+  return req.cookies?.[COOKIE_NAME] || (header?.startsWith('Bearer ') ? header.slice(7) : undefined);
+};
+
+/** True when the token was issued before the user's last password change. */
+const isStale = (user, payload) => Boolean(user.passwordChangedAt) && payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000);
+
+/** Requires a valid JWT. Sets req.user. */
+const protect = asyncHandler(async (req, _res, next) => {
+  const token = readToken(req);
   if (!token) throw new ApiError(401, 'Not authenticated');
 
   let payload;
@@ -18,6 +25,7 @@ const protect = asyncHandler(async (req, _res, next) => {
   }
   const user = await User.findById(payload.id);
   if (!user) throw new ApiError(401, 'User no longer exists');
+  if (isStale(user, payload)) throw new ApiError(401, 'Your password was changed. Please log in again.');
   if (!user.isActive) throw new ApiError(403, 'Account is deactivated');
   req.user = user;
   next();
@@ -25,11 +33,12 @@ const protect = asyncHandler(async (req, _res, next) => {
 
 /** Like protect, but anonymous visitors pass through (req.user stays unset). */
 const optionalAuth = asyncHandler(async (req, _res, next) => {
-  const token = req.cookies?.[COOKIE_NAME];
+  const token = readToken(req);
   if (token) {
     try {
-      const user = await User.findById(jwt.verify(token, process.env.JWT_SECRET).id);
-      if (user?.isActive) req.user = user;
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      const user = await User.findById(payload.id);
+      if (user?.isActive && !isStale(user, payload)) req.user = user;
     } catch { /* invalid token = treat as anonymous */ }
   }
   next();

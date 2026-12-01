@@ -19,6 +19,7 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     dateJoined: { type: Date, default: Date.now },
     lastLogin: Date,
+    passwordChangedAt: Date, // sessions issued before this are rejected
   },
   { timestamps: false, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );

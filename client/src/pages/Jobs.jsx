@@ -35,7 +35,7 @@ export function Jobs() {
           ))}
         </div>
       )}
-      {data?.data.length === 0 && <p className="text-slate-500">No open positions.</p>}
+      {!loading && data?.data.length === 0 && <p className="text-slate-500">No open positions.</p>}
       <Pager pagination={data?.pagination} onPage={(page) => setF({ ...f, page })} />
     </>
   );

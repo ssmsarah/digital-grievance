@@ -14,12 +14,16 @@ export function Notifications() {
   const prefs = useFetch(() => api.get('/notifications/preferences'), []);
   const [err, setErr] = useState(null);
 
+  const refreshBadge = () => window.dispatchEvent(new Event('notifications:changed'));
   const open = async (n) => {
-    if (!n.isRead) await api.patch(`/notifications/${n._id}/read`).catch(() => {});
+    if (!n.isRead) await api.patch(`/notifications/${n._id}/read`).then(refreshBadge).catch(() => {});
     if (n.url) nav(n.url);
     else list.reload();
   };
-  const readAll = async () => { await api.patch('/notifications/read-all'); list.reload(); };
+  const readAll = async () => {
+    setErr(null);
+    try { await api.patch('/notifications/read-all'); refreshBadge(); list.reload(); } catch (x) { setErr(x); }
+  };
   const toggle = async (k, val) => {
     try { await api.put('/notifications/preferences', { [k]: val }); prefs.reload(); } catch (x) { setErr(x); }
   };
@@ -55,16 +59,12 @@ export function Notifications() {
   );
 }
 
-export function Saved() {
-  const [tab, setTab] = useState('notices');
+/** Keyed by tab in the parent, so rows from one tab are never read as the other. */
+function SavedList({ tab }) {
   const { data, loading, error } = useFetch(() => api.get(`/saved/${tab}?limit=50`), [tab]);
   const key = tab === 'notices' ? 'notice' : 'job';
   return (
     <>
-      <PageTitle>Saved</PageTitle>
-      <div className="mb-4 flex gap-2">
-        {['notices', 'jobs'].map((t) => <button key={t} onClick={() => setTab(t)} className={tab === t ? btn.primary : btn.secondary}>{t === 'notices' ? 'Notices' : 'Jobs'}</button>)}
-      </div>
       <ErrorMsg error={error} />
       {loading ? <Spinner /> : (
         <div className="space-y-3">
@@ -76,6 +76,19 @@ export function Saved() {
           {data?.data.length === 0 && <p className="text-slate-500">Nothing saved yet.</p>}
         </div>
       )}
+    </>
+  );
+}
+
+export function Saved() {
+  const [tab, setTab] = useState('notices');
+  return (
+    <>
+      <PageTitle>Saved</PageTitle>
+      <div className="mb-4 flex gap-2">
+        {['notices', 'jobs'].map((t) => <button key={t} onClick={() => setTab(t)} className={tab === t ? btn.primary : btn.secondary}>{t === 'notices' ? 'Notices' : 'Jobs'}</button>)}
+      </div>
+      <SavedList key={tab} tab={tab} />
     </>
   );
 }

@@ -99,7 +99,7 @@ export function Community() {
           ))}
         </div>
       )}
-      {list.data?.data.length === 0 && <p className="py-10 text-center text-slate-500">No public issues match yet. Be the first to share one when you file a grievance.</p>}
+      {!list.loading && list.data?.data.length === 0 && <p className="py-10 text-center text-slate-500">No public issues match yet. Be the first to share one when you file a grievance.</p>}
       <Pager pagination={list.data?.pagination} onPage={(page) => setF({ ...f, page })} />
     </>
   );
