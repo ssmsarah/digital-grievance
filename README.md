@@ -2,7 +2,7 @@
 
 A full-stack web portal where citizens report local problems, follow each case from **Pending** to **Resolved**, and stay informed through official notices and job listings. An admin panel lets staff review grievances, post updates and manage content. Citizens can also share an issue on a public **community board**, where neighbours back it with a "Me too" vote.
 
-**Live demo:** https://YOUR-PROJECT.vercel.app
+**Live demo:** https://digital-grievance.vercel.app
 
 > This is a demo project and is not an official government service.
 
