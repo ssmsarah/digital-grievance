@@ -136,7 +136,7 @@ function Attachment({ file, onFile, error, existing, onRemoveExisting }) {
   const pick = (f) => {
     if (!f) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return onFile(null, 'Only JPG, PNG or WebP images are allowed');
-    if (f.size > 5 * 1024 * 1024) return onFile(null, 'Image must be 5 MB or smaller');
+    if (f.size > 4 * 1024 * 1024) return onFile(null, 'Image must be 4 MB or smaller');
     onFile(f, '');
   };
   return (
@@ -151,7 +151,7 @@ function Attachment({ file, onFile, error, existing, onRemoveExisting }) {
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
         <div className="text-xs text-slate-500">
           {file ? <span className="font-medium text-slate-800">{file.name}</span> : existing ? <span className="font-medium text-slate-800">Current image (choose another to replace)</span> : <><span className="font-medium text-[#1e3a8a] underline">Browse files</span> or drag images here</>}
-          <div className="text-slate-400">JPG, PNG, WEBP · up to 5 MB</div>
+          <div className="text-slate-400">JPG, PNG, WEBP · up to 4 MB</div>
         </div>
         {existing && !file && <img src={existing} alt="" className="ml-auto h-10 w-10 rounded object-cover" />}
         {(file || existing) && <button type="button" onClick={(e) => { e.preventDefault(); if (file) onFile(null, ''); else onRemoveExisting(); }} className={`${existing && !file ? '' : 'ml-auto '}text-xs font-medium text-red-600 hover:underline`}>Remove</button>}

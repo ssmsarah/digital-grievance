@@ -105,7 +105,7 @@ const QA = [
   ['Who can use this system?', 'Anyone can view the home page. To read notices and job listings or to file a grievance you need a free citizen account.'],
   ['How do I create an account?', 'Choose Sign up, enter your name, email and a password of at least 8 characters with a letter and a number. Username and phone are optional.'],
   ['How do I submit a grievance?', 'Log in, open Grievances and choose Issue Grievance. Pick a category, write a clear subject and description, set a priority, optionally attach a photo and pin the location on the map, then submit.'],
-  ['What photos can I attach?', 'One JPG, PNG or WebP image of up to 5 MB.'],
+  ['What photos can I attach?', 'One JPG, PNG or WebP image of up to 4 MB.'],
   ['How do I track my grievance?', 'Open Grievances and choose Track Grievances. Select any grievance to see its status and a timeline of updates from the admin.'],
   ['What do the statuses mean?', 'Pending: received and waiting for review. In Review: the admin team is working on it. Resolved: the issue has been closed. Rejected: it could not be accepted, with remarks explaining why.'],
   ['Can I withdraw a grievance?', 'Yes, but only while it is still Pending. Once review begins, it can no longer be withdrawn.'],

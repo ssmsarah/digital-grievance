@@ -108,7 +108,7 @@ function JobForm({ item, onDone, onCancel }) {
         {text('contactInformation', 'Contact information')}
         {item && <Field label="Visibility"><select className={inputCls} value={v.isActive} onChange={set('isActive')}><option value="true">Open</option><option value="false">Closed</option></select></Field>}
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <Field label="Attachment 1" hint="PDF, Word or image, up to 10 MB"><input type="file" onChange={(e) => setF1(e.target.files[0] || null)} /></Field>
+          <Field label="Attachment 1" hint="PDF, Word or image, up to 2 MB each"><input type="file" onChange={(e) => setF1(e.target.files[0] || null)} /></Field>
           <Field label="Attachment 2"><input type="file" onChange={(e) => setF2(e.target.files[0] || null)} /></Field>
         </div>
         <div className="flex gap-2"><button className={btn.primary} disabled={busy}>{busy ? 'Saving…' : 'Save'}</button><button type="button" className={btn.secondary} onClick={onCancel}>Cancel</button></div>

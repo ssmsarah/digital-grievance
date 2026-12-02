@@ -3,6 +3,8 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 const { ApiError } = require('../utils/helpers');
+const { MongoStorage } = require('../utils/mongoStorage');
+const { DB_UPLOADS, MAX_IMAGE_MB, MAX_DOC_MB } = require('../config/storage');
 
 const UPLOADS = path.join(__dirname, '..', 'uploads');
 
@@ -20,12 +22,14 @@ const DOC_EXT = {
  */
 const makeUpload = (extMap, { maxMB, files = 1, subdir = '', message }) => {
   const dest = path.join(UPLOADS, subdir);
-  fs.mkdirSync(dest, { recursive: true });
+  if (!DB_UPLOADS) fs.mkdirSync(dest, { recursive: true }); // serverless hosts have a read-only disk
   return multer({
-    storage: multer.diskStorage({
-      destination: dest,
-      filename: (_req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + extMap[file.mimetype]),
-    }),
+    storage: DB_UPLOADS
+      ? new MongoStorage({ root: UPLOADS, dest, extMap })
+      : multer.diskStorage({
+        destination: dest,
+        filename: (_req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + extMap[file.mimetype]),
+      }),
     limits: { fileSize: maxMB * 1024 * 1024, files },
     fileFilter: (_req, file, cb) => (extMap[file.mimetype] ? cb(null, true) : cb(new ApiError(415, message))),
   });
@@ -34,9 +38,9 @@ const makeUpload = (extMap, { maxMB, files = 1, subdir = '', message }) => {
 const imageMsg = 'Only JPG, PNG or WebP images are allowed';
 
 module.exports = {
-  imageUpload: makeUpload(IMAGE_EXT, { maxMB: 5, message: imageMsg }),
-  carouselUpload: makeUpload(IMAGE_EXT, { maxMB: 5, subdir: 'carousel', message: imageMsg }),
+  imageUpload: makeUpload(IMAGE_EXT, { maxMB: MAX_IMAGE_MB, message: imageMsg }),
+  carouselUpload: makeUpload(IMAGE_EXT, { maxMB: MAX_IMAGE_MB, subdir: 'carousel', message: imageMsg }),
   documentUpload: makeUpload(DOC_EXT, {
-    maxMB: 10, files: 2, message: 'Only PDF, Word documents or JPG/PNG/WebP images are allowed',
+    maxMB: MAX_DOC_MB, files: 2, message: 'Only PDF, Word documents or JPG/PNG/WebP images are allowed',
   }),
 };

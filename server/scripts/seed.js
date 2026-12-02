@@ -12,6 +12,11 @@ const NotificationPreference = require('../models/NotificationPreference');
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
+  const local = /^mongodb:\/\/(127\.0\.0\.1|localhost)/.test(process.env.MONGO_URI || '');
+  if (!process.env.ADMIN_PASSWORD && !local) {
+    console.error('Set ADMIN_PASSWORD before seeding a remote database (the built-in default is public in the repo).');
+    process.exit(1);
+  }
   const email = (process.env.ADMIN_EMAIL || 'admin@portal.gov').toLowerCase();
   let admin = await User.findOne({ email });
   if (admin) {
