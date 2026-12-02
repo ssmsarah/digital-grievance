@@ -30,6 +30,7 @@ const BriefIcon = (p) => <Icon {...p}><rect x="3" y="8" width="18" height="12" r
 const InfoIcon = (p) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></Icon>;
 const PeopleIcon = (p) => <Icon {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.8.7 3 2.3 3 5.2" /></Icon>;
 const StarIcon = (p) => <Icon {...p}><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z" /></Icon>;
+const CodeIcon = (p) => <Icon {...p}><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></Icon>;
 const CloseIcon = (p) => <Icon {...p}><path d="M6 6l12 12M18 6 6 18" /></Icon>;
 
 /** Right-hand slide-in menu with a dimmed backdrop. */
@@ -207,11 +208,10 @@ function Footer() {
             </div>
           </div>
           <div>
-            <h3 className={h}>Contact Information</h3>
+            <h3 className={h}>About this Project</h3>
             <div className="space-y-2.5 text-sm text-white/90">
-              <div className="flex items-center gap-2"><PinIcon size={16} />Kathmandu, Nepal</div>
-              <div className="flex items-center gap-2"><MailIcon size={16} />info@example.com</div>
-              <div className="flex items-center gap-2"><PhoneIcon size={16} />+977-98XXXXXXXX</div>
+              <div className="flex items-start gap-2"><span className="mt-0.5 shrink-0"><InfoIcon size={16} /></span>Demo project, not an official government service</div>
+              <a href="https://github.com/ssmsarah/digital-grievance" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline"><CodeIcon size={16} />View the source on GitHub</a>
             </div>
           </div>
         </div>

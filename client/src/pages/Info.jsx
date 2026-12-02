@@ -111,7 +111,7 @@ const QA = [
   ['Can I withdraw a grievance?', 'Yes, but only while it is still Pending. Once review begins, it can no longer be withdrawn.'],
   ['How will I know when something changes?', 'You get a notification, shown by the bell icon in the header. You can choose which kinds of notifications you want on the Notifications page.'],
   ['How do I save a notice or job?', 'Open the notice or job and press Save. Saved items are listed on your Saved page.'],
-  ['I forgot my password. What now?', 'Password reset is not available online yet. Please contact the office using the details in the page footer.'],
+  ['I forgot my password. What now?', 'Password reset is not available yet in this demo, so please sign up again with a different email if you cannot get back in.'],
 ];
 
 export function Faqs() {
@@ -155,7 +155,7 @@ export function Faqs() {
 
         <div className="mt-10 rounded-2xl bg-blue-50/70 px-6 py-8 text-center">
           <h2 className="text-lg font-semibold text-[#1e3a8a]">Still need help?</h2>
-          <p className="mt-1 text-sm text-slate-600">File a grievance or reach us using the contact details in the footer.</p>
+          <p className="mt-1 text-sm text-slate-600">File a grievance and follow its status on the tracking page.</p>
           <Link to={user ? '/grievances/new' : '/login'} className="mt-4 inline-block rounded-md bg-[#1e3a8a] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#16295f]">{user ? 'Submit a Grievance' : 'Log In'}</Link>
         </div>
       </div>
