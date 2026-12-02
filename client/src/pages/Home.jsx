@@ -74,7 +74,7 @@ function Intro() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">Digital Grievance and Notice Board System</p>
           <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Your voice, on record.</h1>
           <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-blue-100">
-            Report a problem to the office, follow how it is handled, and stay informed about official notices and job openings, all in one place.
+            Report a problem to the office, follow how it is handled and stay informed about official notices and job openings, all in one place.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/grievances/new" className="rounded-md bg-white px-6 py-2.5 text-sm font-semibold text-[#1e3a8a] hover:bg-blue-50">Submit a grievance</Link>
