@@ -12,13 +12,14 @@ const PeopleIcon = () => (
 
 /** "Me too" button + live supporter count. Keeps its own copy of the numbers so the click feels instant. */
 function MeToo({ issue, onChange }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();
   const [s, setS] = useState({ supported: issue.supported, count: issue.supportCount });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
 
   const click = async () => {
+    if (authLoading) return; // still checking who is signed in; do not mistake that for "logged out"
     if (!user) { nav('/login'); return; }
     setBusy(true); setErr(null);
     try {
@@ -32,7 +33,7 @@ function MeToo({ issue, onChange }) {
   if (issue.isMine) action = <span className="text-xs font-medium text-slate-500">Your grievance</span>;
   else if (!issue.canSupport && !s.supported) action = <span className="text-xs font-medium text-slate-400">Support closed</span>;
   else action = (
-    <button onClick={click} disabled={busy} aria-pressed={s.supported}
+    <button onClick={click} disabled={busy || authLoading} aria-pressed={s.supported}
       className={`rounded-md px-4 py-1.5 text-sm font-semibold disabled:opacity-60 ${s.supported ? 'bg-[#1e3a8a] text-white hover:bg-[#16295f]' : 'border border-[#1e3a8a] text-[#1e3a8a] hover:bg-blue-50'}`}>
       {s.supported ? '✓ Me too' : 'Me too'}
     </button>

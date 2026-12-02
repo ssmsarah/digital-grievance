@@ -29,6 +29,7 @@ else app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/api/health', (_req, res) => res.json({ success: true, status: 'ok' }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/check', require('./routes/checkRoutes'));
+app.use('/api/public', require('./routes/publicRoutes'));
 app.use('/api/grievances', require('./routes/grievanceRoutes'));
 app.use('/api/notices', require('./routes/noticeRoutes'));
 app.use('/api/jobs', require('./routes/jobRoutes'));
